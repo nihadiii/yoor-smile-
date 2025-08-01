@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Oyun Platforması</title>
+    <style>
+        :root {
+            --primary-color: #1877f2;
+            --secondary-color: #42b72a;
+            --accent-color: #ff9500;
+            --text-color: #333;
+            --light-gray: #f0f2f5;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Sol tərəf - Reytinq */
+        .rating-table {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            width: 250px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .rating-table h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .rating-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .rating-table th, .rating-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .rating-table th {
+            background-color: #f7f7f7;
+        }
+        
+        /* Mərkəz panel - Oyun sahəsi */
+        .game-area {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            flex-grow: 1;
+            position: relative;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 14px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        /* Sağ panel - Online istifadəçilər */
+        .online-users {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            width: 250px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .online-users h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .user-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+        
+        /* Qeydiyyat formu */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .submit-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .avatar-upload {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--light-gray);
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px dashed #ddd;
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .upload-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* Oyun ekranı */
+        .game-screen {
+            text-align: center;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 20px 0;
+            font-size: 18px;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .timer, .moves, .points, .puzzle-count, .total-time {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .original-image-container {
+            margin: 20px 0;
+        }
+        
+        .original-image {
+            max-width: 100%;
+            height: auto;
+            max-height: 200px;
+            border: 3px solid var(--primary-color);
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+        }
+        
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin: 0 auto;
+            width: 300px;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--primary-color);
+            border-radius: 5px;
+        }
+        
+        .puzzle-piece {
+            width: 100px;
+            height: 100px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+        
+        .puzzle-piece:hover {
+            transform: scale(1.03);
+            z-index: 1;
+        }
+        
+        .puzzle-piece.selected {
+            outline: 3px solid var(--secondary-color);
+            z-index: 2;
+        }
+        
+        .puzzle-piece img {
+            position: absolute;
+            width: 300px;
+            height: 200px;
+            display: block;
+        }
+        
+        .success-message {
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 20px;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #166fe5;
+        }
+        
+        button.secondary {
+            background-color: var(--secondary-color);
+        }
+        
+        button.secondary:hover {
+            background-color: #36a420;
+        }
+        
+        button.help {
+            background-color: var(--accent-color);
+        }
+        
+        button.help:hover {
+            background-color: #e68a00;
+        }
+        
+        /* Şəxsi kabinet */
+        .profile-container {
+            text-align: center;
+            padding-top: 40px;
+        }
+        
+        .avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: var(--light-gray);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 4px solid var(--primary-color);
+            font-size: 40px;
+            color: #606770;
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-name {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .user-id {
+            color: #606770;
+            margin-bottom: 15px;
+        }
+        
+        .user-points {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 15px 0;
+        }
+        
+        .start-game-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+        }
+        
+        /* Proqress bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: var(--secondary-color);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-title {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        
+        /* Mobil uyğunluq */
+
+/* Əlavə mobil uyğunluq */
+@media (max-width: 480px) {
+  .puzzle-container {
+    width: 240px;
+    height: 160px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .puzzle-piece {
+    width: 80px;
+    height: 80px;
+  }
+
+  .puzzle-piece img {
+    width: 240px;
+    height: 160px;
+  }
+
+  .game-info {
+    font-size: 14px;
+  }
+
+  .controls button {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+
+  .modal-content {
+    width: 95vw;
+    padding: 15px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+
+  .close-modal {
+    font-size: 20px;
+  }
+
+  .avatar {
+    width: 100px;
+    height: 100px;
+    font-size: 28px;
+  }
+
+  .user-name {
+    font-size: 20px;
+  }
+
+  .user-points {
+    font-size: 16px;
+    padding: 6px 12px;
+  }
+}
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .rating-table, .online-users {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sol tərəf: Reytinq cədvəli -->
+        <div class="rating-table">
+            <h3>Reytinq Cədvəli</h3>
+            <table id="ratingTable">
+                <thead>
+                    <tr>
+                        <th>Yer</th>
+                        <th>İstifadəçi</th>
+                        <th>Xal</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- Mərkəz: Oyun sahəsi -->
+        <div class="game-area">
+            <button class="logout-btn" id="logoutBtn">← Çıxış</button>
+            
+            <div id="formContent">
+                <h1>Yeni hesab yarat</h1>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="firstName">Ad</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Soyad</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-poçt</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    
+                    <div class="avatar-upload">
+                        <div class="avatar-preview" id="avatarPreview">
+                            <span>Şəkil yoxdur</span>
+                        </div>
+                        <label for="avatarInput" class="upload-btn">Şəkil Seç</label>
+                        <input type="file" id="avatarInput" accept="image/*" style="display:none">
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Qeydiyyatdan Keç</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ tərəf: Online istifadəçilər -->
+        <div class="online-users" id="onlineUsers">
+            <h3>Online İstifadəçilər</h3>
+            <ul class="user-list" id="userList">
+                <!-- Online istifadəçilər burada görünəcək -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Global dəyişənlər
+        let avatarFile = null;
+        let onlineUsers = [];
+        
+        // DOM elementləri
+        const ratingTable = document.getElementById('ratingTable').getElementsByTagName('tbody')[0];
+        const formContent = document.getElementById('formContent');
+        const registerForm = document.getElementById('registerForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userList = document.getElementById('userList');
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        
+        // Şəkil yükləmə
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                avatarFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    avatarPreview.innerHTML = `<img src="${e.target.result}" alt="Profil şəkli">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Qeydiyyat prosesi
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // İstifadəçi məlumatlarını topla
+            const user = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                id: 'USR-' + Math.random().toString(36).substr(2, 8).toUpperCase(),
+                points: 0,
+                avatar: avatarFile ? URL.createObjectURL(avatarFile) : null,
+                isOnline: true
+            };
+            
+            // Məlumatları localStorage-də saxla
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            // Bütün istifadəçiləri yenilə
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            users.push(user);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Online istifadəçilər siyahısına əlavə et
+            addOnlineUser(user);
+            
+            // Cədvəlləri yenilə
+            updateRatingTable();
+            
+            // Oyun menyusunu göstər
+            showGameMenu();
+        });
+        
+        // Çıxış funksiyası
+        logoutBtn.addEventListener('click', function() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (user) {
+                // İstifadəçini offline olaraq qeyd et
+                removeOnlineUser(user.id);
+                
+                // İstifadəçiləri yenilə
+                const users = JSON.parse(localStorage.getItem('users'));
+                const updatedUsers = users.map(u => 
+                    u.id === user.id ? { ...u, isOnline: false } : u
+                );
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+            }
+            localStorage.removeItem('currentUser');
+            window.location.reload();
+        });
+        
+        // Online istifadəçi əlavə et
+        function addOnlineUser(user) {
+            // Əgər istifadəçi artıq siyahıdadırsa, yenilə
+            const existingUserIndex = onlineUsers.findIndex(u => u.id === user.id);
+            if (existingUserIndex !== -1) {
+                onlineUsers[existingUserIndex] = user;
+            } else {
+                onlineUsers.push(user);
+            }
+            updateOnlineUsersList();
+        }
+        
+        // Online istifadəçini sil
+        function removeOnlineUser(userId) {
+            onlineUsers = onlineUsers.filter(user => user.id !== userId);
+            updateOnlineUsersList();
+        }
+        
+        // Online istifadəçilər siyahısını yenilə
+        function updateOnlineUsersList() {
+            userList.innerHTML = '';
+            
+            onlineUsers.forEach(user => {
+                const li = document.createElement('li');
+                li.className = 'user-item';
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'user-avatar';
+                if (user.avatar) {
+                    avatar.innerHTML = `<img src="${user.avatar}" alt="Avatar">`;
+                } else {
+                    avatar.textContent = user.firstName.charAt(0) + user.lastName.charAt(0);
+                }
+                
+                const name = document.createElement('span');
+                name.textContent = `${user.firstName} ${user.lastName}`;
+                
+                li.appendChild(avatar);
+                li.appendChild(name);
+                userList.appendChild(li);
+            });
+        }
+        
+        // Reyting cədvəlini yenilə
+        function updateRatingTable() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const sortedUsers = [...users].sort((a, b) => b.points - a.points);
+            
+            ratingTable.innerHTML = '';
+            
+            sortedUsers.forEach((user, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${user.firstName} ${user.lastName}</td>
+                    <td>${user.points}</td>
+                `;
+                
+                ratingTable.appendChild(row);
+            });
+        }
+        
+        // Oyun menyusunu göstər
+        function showGameMenu() {
+            logoutBtn.style.display = 'block';
+            
+            formContent.innerHTML = `
+                <h1>Puzzle Oyunu</h1>
+                <div style="margin-top: 30px;">
+                    <button onclick="startPuzzleGame()" class="submit-btn">Oyuna Başla</button>
+                </div>
+                <div style="margin-top: 30px;">
+                    <button onclick="showProfile()" class="submit-btn">Şəxsi Kabinet</button>
+                </div>
+            `;
+        }
+        
+        // Puzzle oyununu başlat
+        function startPuzzleGame() {
+            formContent.innerHTML = `
+                <div class="game-screen" id="gameScreen">
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    
+                    <div class="game-info">
+                        <div class="info-item">
+                            <span class="puzzle-count">Puzzle: <span id="currentPuzzle">1</span>/5</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="timer">Vaxt: <span id="timeDisplay">0</span>s</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="total-time">Ümumi vaxt: <span id="totalTimeDisplay">0</span>s</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="moves">Hərəkət: <span id="movesDisplay">0</span></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="points">Xallar: <span id="pointsDisplay">0</span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button id="nextPuzzleBtn" class="secondary" style="display:none;">Növbəti Puzzle</button>
+                        <button id="fullscreenBtn">Tam Ekran Oyna</button>
+                        <button id="customImageBtn">Öz Şəkilini Yüklə</button>
+                        <button class="help" id="helpBtn">Yardım</button>
+                        <button onclick="showGameMenu()" style="margin-top:10px;">Meniyə qayıt</button>
+                    </div>
+                    
+                    <div class="original-image-container">
+                        <img src="" class="original-image" id="originalImage">
+                    </div>
+                    
+                    <div class="success-message" id="successMessage"></div>
+                    
+                    <div class="puzzle-container" id="puzzleContainer"></div>
+                </div>
+            `;
+            
+            initPuzzleGame();
+        }
+        
+        // Puzzle oyununu işə sal
+        function initPuzzleGame() {
+            // Oyun dəyişənləri
+            let selectedPiece = null;
+            let time = 0;
+            let moves = 0;
+            let points = 0;
+            let totalTime = 0;
+            let timer;
+            let isGameActive = false;
+            let currentPuzzle = 1;
+            const totalPuzzles = 5;
+            let currentImage = "";
+            const puzzleImages = [
+                "https://source.unsplash.com/random/300x200/?nature",
+                "https://source.unsplash.com/random/300x200/?city",
+                "https://source.unsplash.com/random/300x200/?animal",
+                "https://source.unsplash.com/random/300x200/?food",
+                "https://source.unsplash.com/random/300x200/?water"
+            ];
+            
+            // DOM elementləri
+            const originalImage = document.getElementById('originalImage');
+            const puzzleContainer = document.getElementById('puzzleContainer');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const movesDisplay = document.getElementById('movesDisplay');
+            const pointsDisplay = document.getElementById('pointsDisplay');
+            const currentPuzzleDisplay = document.getElementById('currentPuzzle');
+            const totalTimeDisplay = document.getElementById('totalTimeDisplay');
+            const successMessage = document.getElementById('successMessage');
+            const nextPuzzleBtn = document.getElementById('nextPuzzleBtn');
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            const customImageBtn = document.getElementById('customImageBtn');
+            const helpBtn = document.getElementById('helpBtn');
+            const progressBar = document.getElementById('progressBar');
+            
+            // Şəkili yüklə
+            currentImage = puzzleImages[currentPuzzle - 1];
+            originalImage.src = currentImage;
+            
+            // Puzzle parçalarını yarat
+            createPuzzlePieces();
+            
+            // Oyunu aktiv et
+            isGameActive = true;
+            time = 0;
+            moves = 0;
+            updateDisplays();
+            startTimer();
+            
+            // Uğur mesajını təmizlə
+            successMessage.textContent = '';
+            nextPuzzleBtn.style.display = 'none';
+            
+            // Proqress barı yenilə
+            updateProgressBar();
+            
+            // Puzzle parçalarını yarat
+            function createPuzzlePieces() {
+                puzzleContainer.innerHTML = '';
+                
+                for (let row = 0; row < 2; row++) {
+                    for (let col = 0; col < 3; col++) {
+                        const piece = document.createElement('div');
+                        piece.className = 'puzzle-piece';
+                        piece.dataset.row = row;
+                        piece.dataset.col = col;
+                        
+                        const img = document.createElement('img');
+                        img.src = currentImage;
+                        
+                        // Şəkil parçasının düzgün hissəsini göstər
+                        img.style.position = 'absolute';
+                        img.style.left = `-${col * 100}px`;
+                        img.style.top = `-${row * 100}px`;
+                        img.style.width = '300px';
+                        img.style.height = '200px';
+                        
+                        piece.appendChild(img);
+                        piece.addEventListener('click', handlePieceClick);
+                        puzzleContainer.appendChild(piece);
+                    }
+                }
+                
+                // Parçaları qarışdır
+                shufflePieces();
+            }
+            
+            // Puzzle parçalarını qarışdır
+            function shufflePieces() {
+                const pieces = Array.from(puzzleContainer.children);
+                
+                for (let i = pieces.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    puzzleContainer.appendChild(pieces[j]);
+                }
+            }
+            
+            // Parça klik hadisəsi
+            function handlePieceClick(e) {
+                if (!isGameActive) return;
+                
+                const piece = e.currentTarget;
+                
+                if (!selectedPiece) {
+                    // İlk parçanı seç
+                    selectedPiece = piece;
+                    piece.classList.add('selected');
+                } else if (selectedPiece === piece) {
+                    // Eyni parçanı seçsə, seçimi ləğv et
+                    selectedPiece.classList.remove('selected');
+                    selectedPiece = null;
+                } else {
+                    // İkinci parçanı seçib yerini dəyiş
+                    swapPieces(selectedPiece, piece);
+                    selectedPiece.classList.remove('selected');
+                    selectedPiece = null;
+                    
+                    // Hərəkət sayını artır
+                    moves++;
+                    updateDisplays();
+                    
+                    // Puzzleın həll olunduğunu yoxla
+                    checkPuzzleSolved();
+                }
+            }
+            
+            // Parçaların yerini dəyiş
+            function swapPieces(piece1, piece2) {
+                const temp = document.createElement('div');
+                piece1.parentNode.insertBefore(temp, piece1);
+                piece2.parentNode.insertBefore(piece1, piece2);
+                temp.parentNode.insertBefore(piece2, temp);
+                temp.parentNode.removeChild(temp);
+            }
+            
+            // Puzzleın həll olunduğunu yoxla
+            function checkPuzzleSolved() {
+                const pieces = puzzleContainer.children;
+                let solved = true;
+                
+                for (let i = 0; i < pieces.length; i++) {
+                    const piece = pieces[i];
+                    const correctRow = Math.floor(i / 3);
+                    const correctCol = i % 3;
+                    
+                    if (parseInt(piece.dataset.row) !== correctRow || 
+                        parseInt(piece.dataset.col) !== correctCol) {
+                        solved = false;
+                        break;
+                    }
+                }
+                
+                if (solved) {
+                    isGameActive = false;
+                    clearInterval(timer);
+                    totalTime += time;
+                    
+                    // Xalları hesabla (vaxt və hərəkət sayına görə)
+                    const earnedPoints = Math.max(100 - (time * 2) - (moves * 3), 10);
+                    points += earnedPoints;
+                    updateDisplays();
+                    
+                    successMessage.textContent = `Təbriklər! Puzzle ${time} saniyə və ${moves} hərəkətdə həll etdiniz! ${earnedPoints} xal qazandınız!`;
+                    
+                    // Xalları ana platformaya göndər
+                    updateUserPoints(earnedPoints);
+                    
+                    if (currentPuzzle < totalPuzzles) {
+                        nextPuzzleBtn.style.display = 'inline-block';
+                    } else {
+                        // Bütün puzzlelar tamamlandı
+                        successMessage.textContent += `\nTəbriklər! Bütün puzzleları ${totalTime} saniyəyə tamamladınız!`;
+                    }
+                }
+            }
+            
+            // Növbəti puzzle-a keç
+            function nextPuzzle() {
+                if (currentPuzzle < totalPuzzles) {
+                    currentPuzzle++;
+                    currentPuzzleDisplay.textContent = currentPuzzle;
+                    nextPuzzleBtn.style.display = 'none';
+                    
+                    // Yeni puzzle üçün şəkili yüklə
+                    currentImage = puzzleImages[currentPuzzle - 1];
+                    originalImage.src = currentImage;
+                    
+                    // Puzzle parçalarını yarat
+                    createPuzzlePieces();
+                    
+                    // Oyunu aktiv et
+                    isGameActive = true;
+                    time = 0;
+                    moves = 0;
+                    updateDisplays();
+                    startTimer();
+                    
+                    // Uğur mesajını təmizlə
+                    successMessage.textContent = '';
+                    
+                    // Proqress barı yenilə
+                    updateProgressBar();
+                }
+            }
+            
+            // Vaxt sayğacı
+            function startTimer() {
+                clearInterval(timer);
+                timer = setInterval(() => {
+                    time++;
+                    updateDisplays();
+                }, 1000);
+            }
+            
+            // Ekranları yenilə
+            function updateDisplays() {
+                timeDisplay.textContent = time;
+                movesDisplay.textContent = moves;
+                pointsDisplay.textContent = points;
+                totalTimeDisplay.textContent = totalTime;
+            }
+            
+            // Proqress barı yenilə
+            function updateProgressBar() {
+                const progress = ((currentPuzzle - 1) / totalPuzzles) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+            
+            // Tam ekran rejimi
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        alert(`Tam ekran rejimində xəta: ${err.message}`);
+                    });
+                    fullscreenBtn.textContent = 'Tam Ekrandan Çıx';
+                } else {
+                    document.exitFullscreen();
+                    fullscreenBtn.textContent = 'Tam Ekran Oyna';
+                }
+            }
+            
+            // Özəl şəkil yüklə
+            function loadCustomImage() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = event => {
+                            puzzleImages[currentPuzzle - 1] = event.target.result;
+                            currentImage = event.target.result;
+                            originalImage.src = currentImage;
+                            createPuzzlePieces();
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                
+                input.click();
+            }
+            
+            // Yardım modaloq pəncərəsi
+            function showHelpModal() {
+                const modal = document.createElement('div');
+                modal.className = 'modal active';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <span class="close-modal" onclick="this.parentElement.parentElement.remove()">&times;</span>
+                        <h2 class="modal-title">Puzzle Oyunu Qaydaları</h2>
+                        <p>1. Parçaları düzgün yerləşdirmək üçün iki parçanı ardıcıl olaraq seçin</p>
+                        <p>2. Puzzle tamamlandıqda "Növbəti Puzzle" düyməsini basın</p>
+                        <p>3. Ümumi vaxt bütün puzzlelar üçün toplanacaq</p>
+                        <p>4. "Öz Şəkilini Yüklə" seçimi ilə öz şəkilinizlə oynaya bilərsiniz</p>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            
+            // Hadisə dinləyiciləri
+            nextPuzzleBtn.addEventListener('click', nextPuzzle);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            customImageBtn.addEventListener('click', loadCustomImage);
+            helpBtn.addEventListener('click', showHelpModal);
+        }
+        
+        // Xalları ana platformaya göndər
+        function updateUserPoints(earnedPoints) {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (user) {
+                user.points += earnedPoints;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                // Bütün istifadəçiləri yenilə
+                const users = JSON.parse(localStorage.getItem('users'));
+                const updatedUsers = users.map(u => 
+                    u.id === user.id ? { ...u, points: user.points } : u
+                );
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+                updateRatingTable();
+            }
+        }
+        
+        // Şəxsi kabineti göstər
+        function showProfile() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            
+            formContent.innerHTML = `
+                <h1>Şəxsi Kabinet</h1>
+                <div class="profile-container">
+                    <div class="avatar">
+                        ${user.avatar ? 
+                            `<img src="${user.avatar}" alt="Profil şəkli">` : 
+                            `<span>${user.firstName.charAt(0)}${user.lastName.charAt(0)}</span>`
+                        }
+                    </div>
+                    <h2 class="user-name">${user.firstName} ${user.lastName}</h2>
+                    <p class="user-id">ID: ${user.id}</p>
+                    <div class="user-points">XALLAR: ${user.points}</div>
+                    <button onclick="showGameMenu()" class="start-game-btn">Oyun Menyusuna Qayıt</button>
+                </div>
+            `;
+        }
+        
+        // Səhifə yüklənəndə
+        window.addEventListener('DOMContentLoaded', function() {
+            // Əgər istifadəçi giriş edibsə, birbaşa oyun menyusunu göstər
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                user.isOnline = true;
+                addOnlineUser(user);
+                showGameMenu();
+            }
+            
+            // Nümunə istifadəçilər əlavə et (test üçün)
+            const sampleUsers = [
+                { firstName: "Əli", lastName: "Hüseynov", id: "USR-1A2B3C", points: 850, isOnline: true },
+                { firstName: "Ayşə", lastName: "Quliyeva", id: "USR-4D5E6F", points: 720, isOnline: true },
+                { firstName: "Kamran", lastName: "Əliyev", id: "USR-7G8H9I", points: 650, isOnline: false }
+            ];
+            
+            // Əgər heç bir istifadəçi yoxdursa, nümunələri yüklə
+            if (!localStorage.getItem('users')) {
+                localStorage.setItem('users', JSON.stringify(sampleUsers));
+            }
+            
+            // Online olan istifadəçiləri göstər
+            const allUsers = JSON.parse(localStorage.getItem('users'));
+            allUsers.forEach(user => {
+                if (user.isOnline) {
+                    onlineUsers.push(user);
+                }
+            });
+            
+            updateOnlineUsersList();
+            updateRatingTable();
+        });
+    </script>
+</body>
+</html>
